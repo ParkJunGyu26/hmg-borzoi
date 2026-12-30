@@ -618,15 +618,15 @@ export function QueryEditor({ currentUser: _currentUser, clusterId, clusterName,
     setActiveTab("editor");
   };
 
-  const exportResults = () => {
+  const exportResults = ({ forExcel = false } = {}) => {
     if (!queryResult) return;
-    const blob = createQueryResultCsvBlob(queryResult.columns, queryResult.rows, queryResult.columnTypes);
+    const blob = createQueryResultCsvBlob(queryResult.columns, queryResult.rows, queryResult.columnTypes, { forExcel });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "query_results.csv";
     a.click();
-    toast.success("Exported as CSV.");
+    toast.success(forExcel ? "Exported as CSV for Excel." : "Exported as CSV.");
   };
 
   const formatBytes = (bytes: number) => {
@@ -1041,11 +1041,20 @@ export function QueryEditor({ currentUser: _currentUser, clusterId, clusterName,
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={exportResults}
+                            onClick={() => exportResults()}
                             disabled={queryResult.rows.length === 0}
                           >
                             <Download className="w-3.5 h-3.5 mr-1.5" />
                             Export CSV
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => exportResults({ forExcel: true })}
+                            disabled={queryResult.rows.length === 0}
+                          >
+                            <Download className="w-3.5 h-3.5 mr-1.5" />
+                            Export CSV for Excel
                           </Button>
                         </>
                       )}

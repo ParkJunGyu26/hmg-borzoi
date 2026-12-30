@@ -74,17 +74,25 @@ describe('createQueryResultCsvBlob', () => {
     });
   }
 
-  it('starts with a single UTF-8 BOM and keeps the serialized CSV unchanged', async () => {
-    const columns = ['측정 장소', '평균 온도'];
-    const rows = [['베란다', '-5.2']];
-    const columnTypes = ['String', 'Float64'];
+  const columns = ['customer,name', '평균 온도'];
+  const rows = [['베란다', '-5.2']];
+  const columnTypes = ['String', 'Float64'];
 
+  it('has no BOM by default, so other CSV readers see the first header quote', async () => {
     const blob = createQueryResultCsvBlob(columns, rows, columnTypes);
     const bytes = await readBytes(blob);
 
     expect(blob.type).toBe('text/csv');
+    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes))
+      .toBe('"customer,name","평균 온도"\n"베란다","-5.2"');
+  });
+
+  it('starts with a single UTF-8 BOM for Excel and keeps the rest unchanged', async () => {
+    const blob = createQueryResultCsvBlob(columns, rows, columnTypes, { forExcel: true });
+    const bytes = await readBytes(blob);
+
+    expect(blob.type).toBe('text/csv');
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
-    expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.slice(3)))
-      .toBe(serializeQueryResultCsv(columns, rows, columnTypes));
+    expect(bytes.slice(3)).toEqual(await readBytes(createQueryResultCsvBlob(columns, rows, columnTypes)));
   });
 });

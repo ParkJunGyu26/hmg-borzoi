@@ -10,13 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Cluster health scores and Healthy, Warning, or Critical ratings on dashboard cards and cluster detail, with the reasons for each assessment
 - Resizable Table Explorer in Query Editor and Databases, with keyboard controls and separately remembered widths
+- "Export CSV for Excel" in the Query Editor. The file starts with a UTF-8 byte order mark, so Excel shows Korean text correctly.
 - Helm chart (`deploy/helm/hmg-borzoi`) for Kubernetes deployment, with optional Ingress and in-cluster PostgreSQL
 
 ### Fixed
 
 - Restore cluster health scoring when the registered name identifies the ClickHouse cluster or an idle CPU sample exceeds 100%.
 - Sort size and duration columns (Active Merges, Distribution Queue, Replication Queue, DDL Queue, Failed Queries) by their actual value instead of the leading number, so `1000.00 MiB` no longer ranks above `4.00 GiB`.
-- Add a UTF-8 byte order mark to CSV files exported from the Query Editor, so Excel no longer shows Korean text garbled.
 - Keep every 15-second sample in node and network charts for Last 15 mins. Only the last sample of each minute was drawn, which hid short peaks.
 - Report the number of connection errors instead of the number of `system.error_log` rows. One row can stand for many errors, so bursts were shown as a single error.
 
