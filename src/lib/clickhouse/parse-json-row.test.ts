@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { serializeQueryResultCsv } from '@/lib/utils/query-result-csv';
 import { parseJsonRow } from './parse-json-row';
 
 describe('parseJsonRow', () => {
@@ -29,5 +30,23 @@ describe('parseJsonRow', () => {
 
   it('throws on invalid JSON', () => {
     expect(() => parseJsonRow('[1234567890123456789')).toThrow(SyntaxError);
+  });
+
+  it('keeps large negative values numeric in the CSV export', () => {
+    const row = parseJsonRow('[-1234567890123456789,-123456789012345678.91,-1234567890123456789,-1234567890123456789,"-12","-1+2"]') as unknown[];
+    const csv = serializeQueryResultCsv(
+      ['integer', 'decimal', 'nullable', 'interval', 'text', 'invalid numeric'],
+      [row],
+      [
+        'SimpleAggregateFunction(sum, Int64)',
+        'SimpleAggregateFunction(sum, Decimal(38, 2))',
+        'SimpleAggregateFunction(max, Nullable(Int64))',
+        'IntervalNanosecond',
+        'SimpleAggregateFunction(anyLast, String)',
+        'SimpleAggregateFunction(sum, Int64)',
+      ],
+    );
+    expect(csv.split('\n')[1])
+      .toBe(`"-1234567890123456789","-123456789012345678.91","-1234567890123456789","-1234567890123456789","'-12","'-1+2"`);
   });
 });
